@@ -1,0 +1,78 @@
+# OILAB Python SDK
+
+> 기관의 모델을 OILAB 모델 실행 중계에 연결하는 워커 노드 SDK(`oilab`). 핸들러 함수 하나를 쓰면 일 받기, 파일 입출력, 보고는 SDK가 한다. 입력·출력 값의 규칙은 실행 버전의 `jsonSchema`가 정본이고, `oilab research-model spec check`(CLI 배포 준비 중)는 명세의 형식만 본다(파일 형식·실행 범위·예시 값은 보지 않는다).
+
+코딩 에이전트는 AGENTS.md를 먼저 읽고 개발 안내를 장 순서대로 따른다. 저장소는 https://github.com/oilab-kr/python-sdk 이고, AI 에이전트에게는 이 저장소를 주면 된다.
+
+## 에이전트용
+
+- [AGENTS.md](AGENTS.md): 모델을 붙이는 순서와 규칙, 하지 않는 것
+
+## 개발 안내(장 순서)
+
+- [안내 목차](docs/guide/README.md): 읽는 순서, 예시 모델과 JSON 묶음 목록
+- [연동 전에 먼저 볼 것](docs/guide/00-overview.md): 입력·출력 타입 표, 탐지 예시의 입력·출력 JSON, 핸들러의 꼴, 지킬 규칙, 서버 없이 시험하는 명령, 준비할 것
+- [1. 설치와 첫 확인](docs/guide/01-install.md): 소스 받기, pip 설치, 플랫폼 CLI(배포 준비 중), 명령을 실행하는 폴더
+- [2. 모델을 핸들러로 감싸기](docs/guide/02-handler.md): `Worker`, `@worker.setup`, `@worker.handler()`
+- [3. 입력·출력 정의 JSON](docs/guide/03-io-spec.md): 항목의 칸, 타입별 필수 칸, 파생 JSON Schema, `spec check`
+- [4. 입력 받기](docs/guide/04-inputs.md): 타입별로 핸들러가 받는 값(`InputFile`, `Table`)
+- [5. 결과 돌려주기](docs/guide/05-outputs.md): 타입별 반환 값, `ctx.output_path`, 진행·취소
+- [6. Python이 아닌 모델](docs/guide/06-non-python.md): `worker.command`, `OILAB_INPUT_JSON`, `OILAB_OUTPUT_JSON`
+- [7. 실패와 코드](docs/guide/07-failures.md): `HandlerError` 코드 네 개
+- [8. 모델 지문과 등록명세](docs/guide/08-fingerprint-spec.md): `oilab-worker fingerprint`, 명세의 칸
+- [9. 로컬에서 시험하기](docs/guide/09-local-test.md): 직접 호출, 가짜 API
+- [10. 운영에 연결하기](docs/guide/10-connect.md): 키, 허용 주소 두 곳(API는 `api.oilab.kr`), `test`·`once`·`run`
+- [11. 실행 결과 확인하기](docs/guide/11-check-run.md): `run show`, 상태 용어
+
+## 참조
+
+- [핸들러와 입력·출력](docs/handlers.md): 서명, 값 형식, 파일 경로, 명령 실행
+- [서비스 키와 설정](docs/configuration.md): 환경변수, 사설 CA, 동시 처리, 모델 지문
+- [CLI](docs/cli.md): `oilab-worker`와 플랫폼 CLI(배포 준비 중) 명령, 종료 코드
+- [예제 따라 하기](docs/examples.md): 표 회귀와 탐지
+- [오류와 문제 해결](docs/troubleshooting.md): 실패 코드, 로그 문구별 대처
+- [버전 올리기와 호환](docs/upgrading.md): 태그 고정, 지원 Python
+
+## 예시 코드와 입력 파일
+
+- [examples/detection/app.py](examples/detection/app.py): 이미지 입력, 상자·점수·이미지 출력
+- [examples/detection/model/detector.json](examples/detection/model/detector.json): 탐지 예시의 모델 설정(지문에 들어감)
+- [examples/detection/input/leaf.png](examples/detection/input/leaf.png): 탐지 예시의 시험용 입력 이미지
+- [examples/table-regression/app.py](examples/table-regression/app.py): 표 입력, 숫자 출력, CSV 검증
+- [examples/table-regression/command_app.py](examples/table-regression/command_app.py): 같은 모델을 프로그램으로 등록
+- [examples/table-regression/predict.py](examples/table-regression/predict.py): 위 등록이 부르는 프로그램
+- [examples/table-regression/model/coefficients.json](examples/table-regression/model/coefficients.json): 표 회귀 예시의 계수(지문에 들어감)
+- [examples/table-regression/input/samples.csv](examples/table-regression/input/samples.csv): 표를 CSV 파일로 보내는 입력
+- [examples/types/app.py](examples/types/app.py): 모든 입력·출력 타입
+- [examples/types/input/notes.txt](examples/types/input/notes.txt): 모든 타입 예시의 파일 입력
+- [examples/types/input/spectrum.csv](examples/types/input/spectrum.csv): 스펙트럼을 파일로 보내는 입력
+
+## 시험 도우미
+
+- [tests/support.py](tests/support.py): 모델 폴더를 불러오는 `load_worker`, 실행 하나를 가짜 API로 돌리는 `run_once`
+- [tests/fake_api.py](tests/fake_api.py): 워커 노드 쪽 API와 파일 저장소를 흉내 내는 가짜 API
+- [tests/test_quickstart.py](tests/test_quickstart.py): 핸들러 직접 호출과 전체 흐름 시험의 시작 예
+
+## 예시 JSON
+
+탐지(`detection`), 표 회귀(`table-regression`), 모든 타입(`types`) 세 묶음입니다.
+
+- [examples/json/detection/spec.json](examples/json/detection/spec.json): 인도 단계 등록명세
+- [examples/json/detection/image-item.json](examples/json/detection/image-item.json): 예시 파일 업로드 명령에 주는 파일 항목 하나
+- [examples/json/detection/json-schema.json](examples/json/detection/json-schema.json): 실행 버전의 입력·출력 검사 Schema
+- [examples/json/detection/input.json](examples/json/detection/input.json): 실행 입력
+- [examples/json/detection/output.json](examples/json/detection/output.json): 보고한 출력
+- [examples/json/detection/fingerprint.json](examples/json/detection/fingerprint.json): 지문 명령의 출력
+- [examples/json/detection/oilab-input.json](examples/json/detection/oilab-input.json): 프로그램이 읽는 입력 JSON
+- [examples/json/detection/oilab-output.json](examples/json/detection/oilab-output.json): 프로그램이 쓰는 출력 JSON
+- [examples/json/detection/run.json](examples/json/detection/run.json): 실행 조회 결과
+- [examples/json/table-regression/spec.json](examples/json/table-regression/spec.json): 표 회귀 등록명세
+- [examples/json/table-regression/json-schema.json](examples/json/table-regression/json-schema.json): 표 회귀의 입력·출력 검사 Schema
+- [examples/json/table-regression/input.json](examples/json/table-regression/input.json): 행 목록으로 보내는 실행 입력
+- [examples/json/table-regression/output.json](examples/json/table-regression/output.json): 보고한 출력
+- [examples/json/table-regression/fingerprint.json](examples/json/table-regression/fingerprint.json): 지문 명령의 출력
+- [examples/json/table-regression/oilab-input-csv.json](examples/json/table-regression/oilab-input-csv.json): CSV 파일로 받는 프로그램의 입력 JSON
+- [examples/json/types/io.json](examples/json/types/io.json): 모든 타입의 입력·출력 정의
+- [examples/json/types/json-schema.json](examples/json/types/json-schema.json): 모든 타입의 입력·출력 검사 Schema
+- [examples/json/types/input.json](examples/json/types/input.json): 모든 타입의 실행 입력
+- [examples/json/types/output.json](examples/json/types/output.json): 모든 타입의 보고한 출력

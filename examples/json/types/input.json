@@ -1,0 +1,16 @@
+{
+  "photo": {
+    "fileId": "file-photo",
+    "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e"
+  },
+  "sheet": [{ "weight": 1.5, "name": "a" }, { "weight": 2.5, "name": "b" }],
+  "spectrum": [0.2, 0.4, 0.6, 0.8],
+  "threshold": 0.3,
+  "enabled": true,
+  "mode": "exact",
+  "memo": "첫 번째 측정",
+  "attachment": {
+    "fileId": "file-attachment",
+    "sha256": "f7da0c14af09b973aae124e4fa734cbddf459119dec6e370f5a381e27f2af4ed"
+  }
+}

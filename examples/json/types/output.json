@@ -1,0 +1,23 @@
+{
+  "label": [
+    { "label": "ripe", "score": 0.9 },
+    { "label": "unripe", "score": 0.1 }
+  ],
+  "value": 1.0,
+  "ok": true,
+  "note": "첫 번째 측정",
+  "result_table": [
+    { "name": "row1", "score": 1.5 },
+    { "name": "row2", "score": 2.5 }
+  ],
+  "boxes": [{ "label": "leaf", "x": 10, "y": 20, "w": 30, "h": 40 }],
+  "region": [{ "label": "leaf", "points": [[0, 0], [10, 0], [10, 10]] }],
+  "picture": {
+    "fileId": "out-picture",
+    "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e"
+  },
+  "report": {
+    "fileId": "out-report",
+    "sha256": "39e3fdd663768f0a59a42f90d05ba9b4437c411e883f0259a7f37e90e5e6635c"
+  }
+}

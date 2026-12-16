@@ -1,0 +1,6 @@
+{
+  "samples": [
+    { "temperature": 20, "moisture": 0.1 },
+    { "temperature": 24, "moisture": 0.2 }
+  ]
+}

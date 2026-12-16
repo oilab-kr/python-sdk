@@ -1,0 +1,90 @@
+{
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["image"],
+    "properties": {
+      "image": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "min_score": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["objects", "labels", "count", "overlay"],
+    "properties": {
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "x1", "y1", "x2", "y2"],
+          "properties": {
+            "label": { "type": "string", "enum": ["leaf", "fruit", "spot"] },
+            "x1": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y1": { "type": "number", "minimum": 0, "maximum": 1 },
+            "x2": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y2": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "score"],
+          "properties": {
+            "label": { "type": "string", "enum": ["leaf", "fruit", "spot"] },
+            "score": { "type": "number" }
+          }
+        },
+        "maxItems": 3
+      },
+      "count": { "type": "integer" },
+      "overlay": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

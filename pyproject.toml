@@ -1,0 +1,27 @@
+[project]
+name = "oilab"
+version = "0.1.0"
+description = "Connect your model to OILAB as a worker node"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["httpx>=0.27,<1"]
+
+[project.optional-dependencies]
+windows-service = ["pywin32>=311; sys_platform == 'win32'"]
+
+[project.scripts]
+oilab-worker = "oilab.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<9"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oilab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,190 @@
+[
+  {
+    "direction": "input",
+    "name": "photo",
+    "label": "사진",
+    "type": "image",
+    "shape": { "channels": "rgb" },
+    "formats": ["image/png"],
+    "maxBytes": 10485760,
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "sheet",
+    "label": "측정 표",
+    "type": "table",
+    "shape": { "maxRows": 100 },
+    "formats": ["text/csv"],
+    "maxBytes": 1048576,
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "sheet.weight",
+    "label": "무게",
+    "type": "number",
+    "unit": "g",
+    "allowed": { "min": 0, "max": 1000 },
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "sheet.name",
+    "label": "이름",
+    "type": "text",
+    "required": false
+  },
+  {
+    "direction": "input",
+    "name": "spectrum",
+    "label": "스펙트럼",
+    "type": "spectrum",
+    "shape": { "bands": 4, "start": 400, "end": 700, "axisUnit": "nm" },
+    "unit": "reflectance",
+    "formats": ["text/csv"],
+    "maxBytes": 1048576,
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "threshold",
+    "label": "기준 값",
+    "type": "number",
+    "allowed": { "min": 0, "max": 1 },
+    "required": false
+  },
+  {
+    "direction": "input",
+    "name": "enabled",
+    "label": "보정 사용",
+    "type": "boolean",
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "mode",
+    "label": "처리 방식",
+    "type": "category",
+    "allowed": ["fast", "exact"],
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "memo",
+    "label": "메모",
+    "type": "text",
+    "shape": { "maxLength": 200 },
+    "required": true
+  },
+  {
+    "direction": "input",
+    "name": "attachment",
+    "label": "첨부 파일",
+    "type": "file",
+    "formats": ["text/plain"],
+    "maxBytes": 100000,
+    "required": true
+  },
+  {
+    "direction": "output",
+    "name": "label",
+    "label": "종류와 점수",
+    "type": "label-score",
+    "shape": { "top": 2 },
+    "allowed": ["ripe", "unripe"],
+    "required": true,
+    "compare": "none"
+  },
+  {
+    "direction": "output",
+    "name": "value",
+    "label": "값",
+    "type": "number",
+    "required": true,
+    "compare": "abs<=0.01"
+  },
+  {
+    "direction": "output",
+    "name": "ok",
+    "label": "통과",
+    "type": "boolean",
+    "required": true,
+    "compare": "equal"
+  },
+  {
+    "direction": "output",
+    "name": "note",
+    "label": "메모",
+    "type": "text",
+    "shape": { "maxLength": 200 },
+    "required": true,
+    "compare": "none"
+  },
+  {
+    "direction": "output",
+    "name": "result_table",
+    "label": "결과 표",
+    "type": "table",
+    "formats": ["text/csv"],
+    "maxBytes": 1048576,
+    "required": true,
+    "compare": "none"
+  },
+  {
+    "direction": "output",
+    "name": "result_table.name",
+    "label": "이름",
+    "type": "text",
+    "required": true
+  },
+  {
+    "direction": "output",
+    "name": "result_table.score",
+    "label": "점수",
+    "type": "number",
+    "required": true
+  },
+  {
+    "direction": "output",
+    "name": "boxes",
+    "label": "상자",
+    "type": "box",
+    "shape": { "format": "xywh", "unit": "px" },
+    "allowed": ["leaf"],
+    "required": true,
+    "compare": "overlap>=0.5"
+  },
+  {
+    "direction": "output",
+    "name": "region",
+    "label": "영역",
+    "type": "mask",
+    "formats": ["image/png"],
+    "maxBytes": 10485760,
+    "allowed": ["leaf"],
+    "required": true,
+    "compare": "none"
+  },
+  {
+    "direction": "output",
+    "name": "picture",
+    "label": "그림",
+    "type": "image",
+    "shape": { "channels": "rgb" },
+    "formats": ["image/png"],
+    "maxBytes": 10485760,
+    "required": true,
+    "compare": "none"
+  },
+  {
+    "direction": "output",
+    "name": "report",
+    "label": "보고서",
+    "type": "file",
+    "formats": ["text/plain"],
+    "maxBytes": 100000,
+    "required": true,
+    "compare": "none"
+  }
+]

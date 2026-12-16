@@ -1,0 +1,298 @@
+{
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "photo",
+      "sheet",
+      "spectrum",
+      "enabled",
+      "mode",
+      "memo",
+      "attachment"
+    ],
+    "properties": {
+      "photo": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "sheet": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["weight"],
+              "properties": {
+                "weight": { "type": "number", "minimum": 0, "maximum": 1000 },
+                "name": { "type": "string" }
+              }
+            },
+            "maxItems": 100
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "spectrum": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+      "enabled": { "type": "boolean" },
+      "mode": { "type": "string", "enum": ["fast", "exact"] },
+      "memo": { "type": "string", "maxLength": 200 },
+      "attachment": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "label",
+      "value",
+      "ok",
+      "note",
+      "result_table",
+      "boxes",
+      "region",
+      "picture",
+      "report"
+    ],
+    "properties": {
+      "label": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "score"],
+          "properties": {
+            "label": { "type": "string", "enum": ["ripe", "unripe"] },
+            "score": { "type": "number" }
+          }
+        },
+        "maxItems": 2
+      },
+      "value": { "type": "number" },
+      "ok": { "type": "boolean" },
+      "note": { "type": "string", "maxLength": 200 },
+      "result_table": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "score"],
+              "properties": {
+                "name": { "type": "string" },
+                "score": { "type": "number" }
+              }
+            },
+            "maxItems": 1000
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "boxes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "x", "y", "w", "h"],
+          "properties": {
+            "label": { "type": "string", "enum": ["leaf"] },
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "w": { "type": "number" },
+            "h": { "type": "number" }
+          }
+        }
+      },
+      "region": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "points"],
+              "properties": {
+                "label": { "type": "string", "enum": ["leaf"] },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 3
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "picture": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "report": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "formVersion": "0.2",
+  "stage": "delivered",
+  "answers": {
+    "owner": { "organizationId": "org-example" },
+    "executionLocation": "기관 서버(예시연구원)",
+    "inputLocation": "OILAB",
+    "environment": { "runtime": "Python 3.12", "sdk": "oilab" },
+    "gpu": "해당 없음",
+    "secondsPerItem": 5,
+    "concurrency": 1,
+    "operatingHours": { "always": true },
+    "compareAggregation": { "method": "all" },
+    "seed": { "deterministic": true },
+    "runScope": { "kind": "program", "ids": [] },
+    "institutionDeletion": "실행이 끝나면 기관 서버의 입력 사본을 지움",
+    "sensitiveContent": false,
+    "resultVisibility": "requester",
+    "resultStorage": "all",
+    "externalLlm": { "used": false },
+    "rightsHolder": "예시연구원",
+    "license": "예시 사용 허락(문서 설명용)",
+    "thirdPartyData": "없음",
+    "references": [],
+    "openLevel": "try",
+    "codeVersion": "example-0.1.0",
+    "versionLabel": "v1",
+    "name": "잎 병해 감지 예시",
+    "limitations": "예시 문서용 모델: 같은 이미지는 항상 같은 결과를 냄. 실제 병해 판정에 쓰지 않음",
+    "summary": "PNG 이미지에서 잎·열매·병반을 상자와 점수로 찾음",
+    "taskTag": "image-detection",
+    "inputLimits": "PNG 이미지 하나, 10MB 이하, 가로·세로 4096px 이하",
+    "preprocessing": "없음",
+    "inputs": [
+      {
+        "direction": "input",
+        "name": "image",
+        "label": "이미지",
+        "type": "image",
+        "shape": { "channels": "rgb", "maxWidth": 4096, "maxHeight": 4096 },
+        "formats": ["image/png"],
+        "maxBytes": 10485760,
+        "required": true,
+        "description": "잎·열매 사진"
+      },
+      {
+        "direction": "input",
+        "name": "min_score",
+        "label": "최소 점수",
+        "type": "number",
+        "allowed": { "min": 0, "max": 1 },
+        "required": false,
+        "description": "이 점수 아래의 상자는 objects에서 뺌. 없으면 모델 설정값(0.5)"
+      }
+    ],
+    "outputs": [
+      {
+        "direction": "output",
+        "name": "objects",
+        "label": "찾은 개체",
+        "type": "box",
+        "shape": { "format": "xyxy", "unit": "ratio" },
+        "allowed": ["leaf", "fruit", "spot"],
+        "required": true,
+        "compare": "overlap>=0.5"
+      },
+      {
+        "direction": "output",
+        "name": "labels",
+        "label": "종류별 점수",
+        "type": "label-score",
+        "shape": { "top": 3 },
+        "allowed": ["leaf", "fruit", "spot"],
+        "required": true,
+        "compare": "none"
+      },
+      {
+        "direction": "output",
+        "name": "count",
+        "label": "개체 수",
+        "type": "number",
+        "shape": { "integer": true },
+        "required": true,
+        "compare": "equal"
+      },
+      {
+        "direction": "output",
+        "name": "overlay",
+        "label": "표시 이미지",
+        "type": "image",
+        "shape": { "channels": "rgb" },
+        "formats": ["image/png"],
+        "maxBytes": 10485760,
+        "required": true,
+        "compare": "none"
+      }
+    ],
+    "weightFingerprints": {
+      "image": null,
+      "files": [
+        {
+          "kind": "weight",
+          "name": "model/detector.json",
+          "sha256": "169035df274160221bf2df9c6c8230b0c5744b5089f359a8f7ede4f10c72f897",
+          "size": 61
+        }
+      ]
+    },
+    "examples": [
+      {
+        "id": "leaf-1",
+        "values": {
+          "min_score": 0.6,
+          "objects": [
+            {
+              "label": "fruit",
+              "x1": 0.16,
+              "y1": 0.14,
+              "x2": 0.46,
+              "y2": 0.44
+            },
+            { "label": "spot", "x1": 0.27, "y1": 0.14, "x2": 0.57, "y2": 0.44 }
+          ],
+          "labels": [
+            { "label": "fruit", "score": 0.875 },
+            { "label": "spot", "score": 0.75 },
+            { "label": "leaf", "score": 0.5312 }
+          ],
+          "count": 2
+        },
+        "files": {
+          "image": {
+            "name": "input/leaf.png",
+            "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+            "size": 463
+          },
+          "overlay": {
+            "name": "overlay.png",
+            "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+            "size": 463
+          }
+        }
+      }
+    ],
+    "referenceInputs": [
+      {
+        "id": "ref-1",
+        "values": { "min_score": 0.6 },
+        "files": {
+          "image": {
+            "name": "input/leaf.png",
+            "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+            "size": 463
+          }
+        }
+      }
+    ],
+    "referenceOutputs": [
+      {
+        "id": "ref-1",
+        "values": {
+          "objects": [
+            {
+              "label": "fruit",
+              "x1": 0.16,
+              "y1": 0.14,
+              "x2": 0.46,
+              "y2": 0.44
+            },
+            { "label": "spot", "x1": 0.27, "y1": 0.14, "x2": 0.57, "y2": 0.44 }
+          ],
+          "labels": [
+            { "label": "fruit", "score": 0.875 },
+            { "label": "spot", "score": 0.75 },
+            { "label": "leaf", "score": 0.5312 }
+          ],
+          "count": 2
+        },
+        "files": {
+          "overlay": {
+            "name": "overlay.png",
+            "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+            "size": 463
+          }
+        }
+      }
+    ],
+    "trainingData": "예시 문서용으로 학습하지 않은 고정 모델",
+    "splitRule": "해당 없음",
+    "evaluation": "해당 없음: 같은 이미지에 같은 결과가 나오는지만 확인함"
+  }
+}

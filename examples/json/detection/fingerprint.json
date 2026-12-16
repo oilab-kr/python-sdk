@@ -1,0 +1,14 @@
+{
+  "fingerprint": "dad3290278f135ba4ac319de844c4706dcf25a0ce67f620da5aeddf66fb5d050",
+  "weightFingerprints": {
+    "image": null,
+    "files": [
+      {
+        "kind": "weight",
+        "name": "model/detector.json",
+        "sha256": "169035df274160221bf2df9c6c8230b0c5744b5089f359a8f7ede4f10c72f897",
+        "size": 61
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "direction": "input",
+  "name": "image",
+  "label": "이미지",
+  "type": "image",
+  "shape": {
+    "channels": "rgb",
+    "maxWidth": 4096,
+    "maxHeight": 4096
+  },
+  "formats": ["image/png"],
+  "maxBytes": 10485760,
+  "required": true,
+  "description": "잎·열매 사진"
+}

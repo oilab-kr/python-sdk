@@ -1,0 +1,69 @@
+{
+  "id": "run-1",
+  "programId": "program-1",
+  "modelId": "model-1",
+  "versionId": "version-1",
+  "specVersion": 1,
+  "purpose": "try",
+  "status": "succeeded",
+  "failureCode": null,
+  "failureDetail": null,
+  "mine": true,
+  "baselineRunId": null,
+  "pinnedModelFingerprint": "dad3290278f135ba4ac319de844c4706dcf25a0ce67f620da5aeddf66fb5d050",
+  "reportedModelFingerprint": "dad3290278f135ba4ac319de844c4706dcf25a0ce67f620da5aeddf66fb5d050",
+  "inputSha256": "da6f644929cb7e96878fbf4adc2505627eccebd06c40fb4a6a524c8cbd93e98d",
+  "outputSha256": "53b0da5e35cbee07fb265d64abb4dd7e4b8105dbfa78c3258ed22bd45f3d7400",
+  "input": {
+    "image": {
+      "fileId": "file-image",
+      "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e"
+    },
+    "min_score": 0.6
+  },
+  "output": {
+    "objects": [
+      { "label": "fruit", "x1": 0.16, "y1": 0.14, "x2": 0.46, "y2": 0.44 },
+      { "label": "spot", "x1": 0.27, "y1": 0.14, "x2": 0.57, "y2": 0.44 }
+    ],
+    "labels": [
+      { "label": "fruit", "score": 0.875 },
+      { "label": "spot", "score": 0.75 },
+      { "label": "leaf", "score": 0.5312 }
+    ],
+    "count": 2,
+    "overlay": {
+      "fileId": "out-overlay",
+      "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e"
+    }
+  },
+  "inputAvailable": true,
+  "files": [
+    {
+      "direction": "input",
+      "item": "image",
+      "ordinal": 0,
+      "fileId": "file-image",
+      "institutionRef": null,
+      "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+      "size": 463
+    },
+    {
+      "direction": "output",
+      "item": "overlay",
+      "ordinal": 0,
+      "fileId": "out-overlay",
+      "institutionRef": null,
+      "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+      "size": 463
+    }
+  ],
+  "attempts": 1,
+  "maxAttempts": 3,
+  "queueDeadlineAt": "2026-12-14T01:02:00.000Z",
+  "runDeadlineAt": "2026-12-14T01:03:05.000Z",
+  "purgeAt": "2027-01-13T01:00:00.000Z",
+  "createdAt": "2026-12-14T01:00:00.000Z",
+  "startedAt": "2026-12-14T01:00:05.000Z",
+  "finishedAt": "2026-12-14T01:00:20.000Z"
+}

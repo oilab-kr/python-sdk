@@ -1,0 +1,57 @@
+{
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["samples"],
+    "properties": {
+      "samples": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["temperature", "moisture"],
+              "properties": {
+                "temperature": {
+                  "type": "number",
+                  "minimum": -20,
+                  "maximum": 60
+                },
+                "moisture": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            },
+            "maxItems": 100
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileId", "sha256"],
+            "properties": {
+              "fileId": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["institutionRef", "sha256"],
+            "properties": {
+              "institutionRef": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["brix", "rows"],
+    "properties": {
+      "brix": { "type": "number" },
+      "rows": { "type": "integer" }
+    }
+  }
+}

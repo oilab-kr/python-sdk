@@ -1,0 +1,127 @@
+{
+  "formVersion": "0.2",
+  "stage": "delivered",
+  "answers": {
+    "owner": { "organizationId": "org-example" },
+    "executionLocation": "기관 서버(예시연구원)",
+    "inputLocation": "OILAB",
+    "environment": { "runtime": "Python 3.12", "sdk": "oilab" },
+    "gpu": "해당 없음",
+    "secondsPerItem": 5,
+    "concurrency": 1,
+    "operatingHours": { "always": true },
+    "compareAggregation": { "method": "all" },
+    "seed": { "deterministic": true },
+    "runScope": { "kind": "program", "ids": [] },
+    "institutionDeletion": "실행이 끝나면 기관 서버의 입력 사본을 지움",
+    "sensitiveContent": false,
+    "resultVisibility": "requester",
+    "resultStorage": "all",
+    "externalLlm": { "used": false },
+    "rightsHolder": "예시연구원",
+    "license": "예시 사용 허락(문서 설명용)",
+    "thirdPartyData": "없음",
+    "references": [],
+    "openLevel": "try",
+    "codeVersion": "example-0.1.0",
+    "versionLabel": "v1",
+    "name": "당도 예측 예시",
+    "limitations": "예시 문서용 선형 모델: 온도와 수분 비율 두 값만 씀",
+    "summary": "시료 표(온도·수분)에서 당도 평균을 예측함",
+    "taskTag": "table-regression",
+    "inputLimits": "표 한 개, 100행 이하",
+    "preprocessing": "없음",
+    "inputs": [
+      {
+        "direction": "input",
+        "name": "samples",
+        "label": "시료 표",
+        "type": "table",
+        "shape": { "maxRows": 100 },
+        "formats": ["text/csv"],
+        "maxBytes": 1048576,
+        "required": true
+      },
+      {
+        "direction": "input",
+        "name": "samples.temperature",
+        "label": "온도",
+        "type": "number",
+        "unit": "°C",
+        "allowed": { "min": -20, "max": 60 },
+        "required": true
+      },
+      {
+        "direction": "input",
+        "name": "samples.moisture",
+        "label": "수분 비율",
+        "type": "number",
+        "allowed": { "min": 0, "max": 1 },
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "direction": "output",
+        "name": "brix",
+        "label": "당도",
+        "type": "number",
+        "unit": "°Bx",
+        "required": true,
+        "compare": "abs<=0.3"
+      },
+      {
+        "direction": "output",
+        "name": "rows",
+        "label": "처리한 행 수",
+        "type": "number",
+        "shape": { "integer": true },
+        "required": true,
+        "compare": "equal"
+      }
+    ],
+    "weightFingerprints": {
+      "image": null,
+      "files": [
+        {
+          "kind": "weight",
+          "name": "model/coefficients.json",
+          "sha256": "eae47d1b94bb346c0969307e7386b034f8e38b9e5030e4a174a51445a7418bbc",
+          "size": 79
+        }
+      ]
+    },
+    "examples": [
+      {
+        "id": "samples-1",
+        "values": {
+          "samples": [
+            { "temperature": 20, "moisture": 0.1 },
+            { "temperature": 24, "moisture": 0.2 }
+          ],
+          "brix": 11.2,
+          "rows": 2
+        },
+        "files": {}
+      }
+    ],
+    "referenceInputs": [
+      {
+        "id": "ref-1",
+        "values": {
+          "samples": [
+            { "temperature": 20, "moisture": 0.1 },
+            { "temperature": 24, "moisture": 0.2 }
+          ]
+        },
+        "files": {}
+      }
+    ],
+    "referenceOutputs": [
+      { "id": "ref-1", "values": { "brix": 11.2, "rows": 2 }, "files": {} }
+    ],
+    "trainingData": "예시 문서용 고정 계수(학습하지 않음)",
+    "splitRule": "해당 없음",
+    "evaluation": "해당 없음: 손으로 계산한 값과 같은지만 확인함"
+  }
+}

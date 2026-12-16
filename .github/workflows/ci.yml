@@ -1,0 +1,58 @@
+name: Python CI
+
+# 비밀값을 쓰지 않음. 테스트는 가짜 API로 돌며 외부에 연결하지 않음.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+        python: ["3.10", "3.14"]
+        include:
+          - os: windows-latest
+            python: "3.14"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: uv 설치
+        run: pipx install 'uv==0.11.8'
+      - name: 테스트
+        if: runner.os == 'Linux'
+        run: uv run --frozen --python "${{ matrix.python }}" pytest
+      - name: Linux 시스템 서비스 등록과 인증, 중지, 삭제
+        if: runner.os == 'Linux' && matrix.python == '3.14'
+        run: uv run --frozen --python "${{ matrix.python }}" pytest -v tests/linux_systemd.py
+      - name: Windows 서비스와 CLI 테스트
+        if: runner.os == 'Windows'
+        run: >-
+          uv run --frozen --python "${{ matrix.python }}" --extra windows-service pytest
+          tests/test_service.py tests/test_cli.py tests/test_canonical.py
+          tests/test_worker.py::test_a_cancel_notice_on_extend_stops_the_handler_and_nothing_is_reported
+          tests/test_worker.py::test_a_handler_past_the_run_deadline_is_ended_and_not_reported
+          tests/test_worker.py::test_a_handler_that_answers_before_the_run_deadline_is_reported
+      - name: Windows 서비스 등록과 실행, 중지, 삭제
+        if: runner.os == 'Windows'
+        env:
+          UV_PYTHON_INSTALL_DIR: ${{ runner.temp }}\oilab-scm-runtime\python
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}\oilab-scm-runtime\venv
+          UV_LINK_MODE: copy
+        run: >-
+          uv run --frozen --managed-python --python "${{ matrix.python }}" --no-editable
+          --extra windows-service pytest -v tests/windows_scm.py

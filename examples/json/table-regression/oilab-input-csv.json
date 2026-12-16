@@ -1,0 +1,8 @@
+{
+  "samples": {
+    "path": "/work/in/samples/samples.csv",
+    "sha256": "c106d85748e6b48c438d44659ce7bd25368bb68ea7c3a25859640d17f6920525",
+    "mediaType": "text/csv",
+    "name": "samples.csv"
+  }
+}

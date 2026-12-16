@@ -1,0 +1,4 @@
+{
+  "intercept": 8.5,
+  "weights": { "temperature": 0.15, "moisture": -4.0 }
+}

@@ -1,0 +1,9 @@
+{
+  "image": {
+    "path": "/work/in/image/leaf.png",
+    "sha256": "bc9854f99dbe38c18f0ae3d55ad8fc7583c03b645fdc7be1ee68524a2888871e",
+    "mediaType": "image/png",
+    "name": "leaf.png"
+  },
+  "min_score": 0.6
+}
