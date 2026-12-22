@@ -87,7 +87,12 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Could not create the SDK venv' }
             Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
             .\.venv\Scripts\Activate.ps1
-            if ((Get-Command python -CommandType Application).Source -ne (Resolve-Path '.\.venv\Scripts\python.exe').Path) {
+            # Check the command that runs, even when other Python installations are on PATH.
+            $expected = (Resolve-Path '.\.venv\Scripts\python.exe').Path
+            $actual = (Get-Command python -TotalCount 1 -ErrorAction SilentlyContinue).Path
+            if ($actual -ne $expected) {
+              $pathHead = ($env:PATH -split ';' | Select-Object -First 3) -join ';'
+              Write-Host "actual='$actual' expected='$expected' VIRTUAL_ENV='$env:VIRTUAL_ENV' PATH (first 3)='$pathHead'"
               throw 'Python did not resolve to the activated venv'
             }
             $env:OILAB_API_URL = 'https://api.oilab.kr'
