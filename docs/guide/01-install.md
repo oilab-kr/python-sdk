@@ -15,7 +15,7 @@ git clone https://github.com/oilab-kr/python-sdk oilab-sdk
 cd oilab-sdk || exit 1
 ```
 
-- 운영 장비에서는 출시 태그가 있으면 해당 태그로 고정하세요. 버전을 올리는 방법은 [버전 올리기와 호환](../upgrading.md)에 있습니다.
+- 운영 장비에서는 출시 태그로 고정하세요. 버전을 올리는 방법은 [버전 올리기와 호환](../upgrading.md)에 있습니다.
 
 ## SDK 설치
 
@@ -37,15 +37,6 @@ pip wheel -w wheels .
 pip install --no-index --find-links wheels oilab
 ```
 
-## 플랫폼 CLI는 배포 준비 중
-
-등록명세 검사(`spec check`), 예시 파일 업로드(`spec file add`), 모델 등록, 실행 요청·확인은 플랫폼 CLI `oilab`의 `research-model` 명령으로 합니다. 이 CLI는 아직 기관 개발자에게 배포하지 않았고 배포 방식은 정해지는 대로 알립니다. 지금 기관 개발자가 쓰는 길은 이 SDK(`oilab-worker`)와 포털의 등록명세 편집기입니다.
-
-- 이 안내의 `oilab research-model …` 명령은 CLI가 배포된 뒤 쓰는 모양입니다. 그때까지는 OILAB 운영자가 같은 명령을 실행하고, 이 안내는 그런 명령 블록의 첫 줄에 「배포 준비 중」이라고 적습니다.
-- 서버에 연결하지 않는 명세의 형식 검사는 SDK에 든 편집기용 JSON Schema로 지금도 할 수 있습니다([3장](03-io-spec.md#등록하기-전에-규칙-검사)).
-- 기본 출력은 사람이 읽는 글이고, 이 안내의 JSON 출력은 `--json`을 붙였을 때의 모양입니다. 스크립트와 코딩 에이전트는 늘 `--json`을 붙이세요.
-- 서비스 키로 할 수 있는 일은 OILAB의 권한 규칙이 정합니다. 워커 노드에는 모델 처리 권한을 부여하세요. 사람이 모델을 등록하거나 실행을 요청하려면 해당 권한이 있는 계정으로 로그인이 필요합니다([10장](10-connect.md#키와-환경변수)).
-
 ## 첫 확인
 
 설치가 끝나면 두 가지만 확인하세요. 둘 다 서버에 연결하지 않습니다.
@@ -59,10 +50,10 @@ python -c "from oilab import Worker, HandlerError; print('ok')"
 
 ## 명령을 실행하는 폴더
 
-| 명령                                                                 | 폴더                                                                        |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `oilab-worker fingerprint`·`test`·`once`·`run`                       | 모델 폴더. 예시는 `examples/detection`. `model_files`의 경로가 이 폴더 기준 |
-| `oilab research-model …`(배포 준비 중), `pytest`, 안내의 Python 코드 | SDK 폴더. 파일 경로는 `examples/json/detection/spec.json`처럼 적음          |
+| 명령                                           | 폴더                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| `oilab-worker fingerprint`·`test`·`once`·`run` | 모델 폴더. 예시는 `examples/detection`. `model_files`의 경로가 이 폴더 기준 |
+| `pytest`, 안내의 Python 코드                   | SDK 폴더. 파일 경로는 `examples/json/detection/spec.json`처럼 적음          |
 
 모델 폴더(`examples/detection`)는 아래처럼 놓입니다.
 

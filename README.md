@@ -14,7 +14,7 @@ pip install "oilab @ git+https://github.com/oilab-kr/python-sdk@main"
 oilab-worker --version
 ```
 
-- 출시 태그가 있으면 운영 장비에서는 `@main` 대신 [Releases](https://github.com/oilab-kr/python-sdk/releases)의 태그(`@<태그>`)를 적어 버전을 고정하세요.
+- 운영 장비에서는 `@main` 대신 [Releases](https://github.com/oilab-kr/python-sdk/releases)의 태그(`@<태그>`)를 적어 버전을 고정하세요.
 - 인터넷에 직접 나가지 못하는 장비라면 [문제 해결](docs/troubleshooting.md#설치할-때-github에-닿지-않음)을 보세요.
 
 ## 키 받기

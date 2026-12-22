@@ -195,10 +195,10 @@ print(model_fingerprint(spec["image"], spec["files"]))
 }
 ```
 
-- 파일을 싣는 항목의 예시(`examples[].files`)에는 파일의 이름·SHA-256·크기를 적습니다. 파일 자체는 `oilab research-model spec file add`로 업로드하고, 업로드한 파일의 ID(`fileId`)가 있어야 그 예시로 실행할 수 있습니다([탐지 예시](#탐지-예시-파일-입력이-있는-모델)).
+- 파일을 싣는 항목의 예시(`examples[].files`)에는 파일의 이름·SHA-256·크기를 적습니다. 파일 자체는 모델에 업로드하고, 업로드한 파일의 ID(`fileId`)가 있어야 그 예시로 실행할 수 있습니다([탐지 예시](#탐지-예시-파일-입력이-있는-모델)).
 - 값이 파일이 아닌 항목은 `values`에 [4장](04-inputs.md)·[5장](05-outputs.md)의 JSON 값 그대로 적습니다.
 - 예시·기준 입력·기준 결과의 `values`·`files` 이름은 입력·출력 항목의 최상위 이름이어야 하고, 한 항목을 둘 다에 적을 수 없습니다.
-- 위 JSON은 `examples/json/table-regression/spec.json`이고 탐지 예시는 `examples/json/detection/spec.json`입니다. 둘 다 `oilab research-model spec check`와 편집기용 스키마를 통과합니다.
+- 위 JSON은 `examples/json/table-regression/spec.json`이고 탐지 예시는 `examples/json/detection/spec.json`입니다. 둘 다 편집기용 스키마를 통과합니다.
 
 ### 칸과 값을 정하는 곳
 
@@ -227,70 +227,32 @@ print(model_fingerprint(spec["image"], spec["files"]))
 | 21     | `compareAggregation`                      | 비교 합산(`all`·`mean`)                                                                                                                                                                                                  | 인도              | 개발자                                        |
 | 22     | `seed`                                    | 무작위 시드(`deterministic`, `value`)                                                                                                                                                                                    | 인도              | 개발자                                        |
 | 23~25  | `trainingData`·`splitRule`·`evaluation`   | 학습 데이터, 분할 규칙, 평가                                                                                                                                                                                             | 인도              | 개발자                                        |
-| 26     | `runScope`                                | 실행할 수 있는 범위(`program`·`organizations`·`projects`). 대상 밖의 실행 요청은 403으로 거부됨([3장](03-io-spec.md#등록할-수-있는-값과-지금-실행되는-조합))                                                             | 확정              | 개발자와 운영자                               |
+| 26     | `runScope`                                | 실행할 수 있는 범위(`program`·`organizations`·`projects`). 대상 밖의 실행 요청은 403으로 거부됨([3장](03-io-spec.md#등록할-수-있는-값과-실행되는-조합))                                                                  | 확정              | 개발자와 운영자                               |
 | 27     | `institutionDeletion`·`sensitiveContent`  | 기관 서버의 입력 삭제 방식, 민감 내용 여부                                                                                                                                                                               | 확정              | 개발자                                        |
-| 28     | `resultVisibility`·`resultStorage`        | 결과 열람 범위, 저장 범위. `resultStorage`는 `all`만 지금 실행됨([3장](03-io-spec.md#등록할-수-있는-값과-지금-실행되는-조합))                                                                                            | 확정              | 개발자                                        |
+| 28     | `resultVisibility`·`resultStorage`        | 결과 열람 범위, 저장 범위. `resultStorage`는 `all`만 실행됨([3장](03-io-spec.md#등록할-수-있는-값과-실행되는-조합))                                                                                                      | 확정              | 개발자                                        |
 | 29     | `externalLlm`                             | 외부 LLM 사용 여부                                                                                                                                                                                                       | 확정              | 개발자                                        |
 | 30~32  | `rightsHolder`·`license`·`thirdPartyData` | 권리자, 사용 허락, 제3자 데이터                                                                                                                                                                                          | 확정              | 개발자                                        |
 | 33     | `references`                              | 참고 문헌                                                                                                                                                                                                                | 선택              | 개발자                                        |
 | 플랫폼 | `openLevel`·`citation`·`thumbnail`        | 이용 단계 공개 정도(`none`·`list`·`view`·`try`·`run`), 인용 문장, 썸네일 파일 ID                                                                                                                                         | 선택              | 운영자와 협의                                 |
 
-- 이 표는 지금 구현의 대응표입니다. 정본은 `research-model-spec.schema.json`(편집기용)과 플랫폼의 `oilab research-model spec check`입니다.
-- 키는 이 이름 그대로여야 합니다. 정해지지 않은 키가 있으면 저장되지 않습니다.
+- 정본은 `research-model-spec.schema.json`(편집기용)과 플랫폼의 저장 검사입니다.
+- 키는 이 이름 그대로여야 합니다. 표에 없는 키가 있으면 저장되지 않습니다.
 
 ## 등록 순서
 
-등록은 등록 권한이 있는 OILAB 계정이 합니다. 지금은 OILAB 운영자가 개발자가 보낸 명세로 아래를 실행합니다. 개발자는 명세 파일을 먼저 형식 검사([3장](03-io-spec.md#등록하기-전에-규칙-검사))에 통과시켜 보내세요. 아래 명령은 플랫폼 CLI(배포 준비 중)의 `research-model` 명령입니다.
+등록은 등록 권한이 있는 OILAB 계정이 합니다. 명세 파일을 먼저 형식 검사([3장](03-io-spec.md#등록하기-전에-규칙-검사))에 통과시키세요.
 
-- `version create`의 `coreOutputs`는 핵심 출력(최상위 출력 항목 이름)이고 그 모델의 명세에 있는 이름이어야 합니다(없으면 `core-output-unknown`으로 거부). `kpiEligible`을 `true`로 두려면 그 가운데 `compare`가 `none`이 아닌 항목이 하나 이상 있어야 하고, 없으면 `RESEARCH_MODEL_NOT_COMPARABLE`(400)로 거부됩니다. 이름은 명세의 `versionLabel`이 기본값이고, `versionLabel`은 영문·숫자로 시작해야 합니다.
+- OILAB 운영자에게 명세 파일을 보내면 운영자가 등록합니다.
+- 연구모델 편집 권한이 있으면 포털 「모델 허브」 > 「모델 등록」에서 직접 등록합니다([11장](11-check-run.md#포털에서-모델-등록)).
+
+- 핵심 출력(`coreOutputs`)은 최상위 출력 항목 이름이고 그 모델의 명세에 있는 이름이어야 합니다(없으면 `core-output-unknown`으로 거부). `kpiEligible`을 `true`로 두려면 그 가운데 `compare`가 `none`이 아닌 항목이 하나 이상 있어야 하고, 없으면 `RESEARCH_MODEL_NOT_COMPARABLE`(400)로 거부됩니다. 실행 버전 이름은 명세의 `versionLabel`이 기본값이고, `versionLabel`은 영문·숫자로 시작해야 합니다.
 - 게시한 실행 버전은 고칠 수 없습니다. 가중치·코드·입출력 정의를 바꾸면 새 실행 버전을 만들어 게시합니다.
-
-### 표 회귀 예시: 파일 입력이 없는 모델
-
-```sh
-# 플랫폼 CLI(배포 준비 중): 지금은 OILAB 운영자가 실행합니다
-oilab research-model create '{"programId": "<사업단 ID>", "ownerOrganizationId": "<기관 ID>", "name": "당도 예측 예시"}'
-oilab research-model spec check examples/json/table-regression/spec.json --json
-oilab research-model spec save <모델 ID> @examples/json/table-regression/spec.json
-oilab research-model version create '{"modelId": "<모델 ID>", "kpiEligible": true, "coreOutputs": ["brix"]}'
-oilab research-model publish <모델 ID> <실행 버전 ID>
-```
 
 ### 탐지 예시: 파일 입력이 있는 모델
 
-파일 입력이 있는 모델(탐지 예시의 `image`)은 명세에 이름·SHA-256·크기만 적은 상태로도 저장할 수 있지만, 예시로 바로 실행(`example run`)하려면 그 파일이 모델의 범위에 업로드돼 있고 명세의 예시 줄에 `fileId`가 있어야 합니다. 없으면 `example run`은 `RESEARCH_MODEL_INPUT_INVALID`(`example-not-runnable`)로 거부됩니다. 그래서 모델을 만든 뒤 파일을 올리고 그 ID를 명세에 적어 다시 저장합니다. 항목 JSON은 `answers.inputs`에서 그 파일 항목 하나만 꺼낸 파일입니다.
+파일 입력이 있는 모델(탐지 예시의 `image`)은 명세에 이름·SHA-256·크기만 적은 상태로도 저장할 수 있지만, 예시로 바로 실행하려면 그 파일이 모델의 범위에 업로드돼 있고 명세의 예시 줄에 `fileId`가 있어야 합니다. 없으면 예시 실행이 `RESEARCH_MODEL_INPUT_INVALID`(`example-not-runnable`)로 거부됩니다. 그래서 모델을 만든 뒤 파일을 올리고 그 ID를 명세에 적어 다시 저장합니다.
 
-```json file=examples/json/detection/image-item.json
-{
-  "direction": "input",
-  "name": "image",
-  "label": "이미지",
-  "type": "image",
-  "shape": {
-    "channels": "rgb",
-    "maxWidth": 4096,
-    "maxHeight": 4096
-  },
-  "formats": ["image/png"],
-  "maxBytes": 10485760,
-  "required": true,
-  "description": "잎·열매 사진"
-}
-```
-
-```sh
-# 플랫폼 CLI(배포 준비 중): 지금은 OILAB 운영자가 실행합니다
-oilab research-model create '{"programId": "<사업단 ID>", "ownerOrganizationId": "<기관 ID>", "name": "잎 탐지 예시"}'
-oilab research-model spec file add <모델 ID> example @examples/json/detection/image-item.json examples/detection/input/leaf.png type=image/png --json
-# 응답의 file.id·sha256·size를 명세 파일의 answers.examples[0].files.image에 적고 owner.organizationId를 이 모델의 기관 ID로 맞춘 뒤
-oilab research-model spec check examples/json/detection/spec.json --json
-oilab research-model spec save <모델 ID> @examples/json/detection/spec.json
-oilab research-model version create '{"modelId": "<모델 ID>", "kpiEligible": true, "coreOutputs": ["count"]}'
-oilab research-model publish <모델 ID> <실행 버전 ID>
-```
-
-- 응답의 `file.id`, `file.sha256`, `file.size`를 예시 줄의 `fileId`, `sha256`, `size`에 적습니다. 기준 자료는 `example` 대신 `reference`로 올리고 `referenceInputs`·`referenceOutputs`의 줄에 적습니다.
+- 업로드한 파일의 ID, SHA-256, 크기를 예시 줄의 `fileId`, `sha256`, `size`에 적습니다. 기준 자료의 ID는 `referenceInputs`·`referenceOutputs`의 줄에 적습니다.
 - 탐지 예시의 핵심 출력 `count`는 `compare`가 `equal`이라 `kpiEligible`을 `true`로 둘 수 있습니다.
-- 명세 파일에는 위 파일 줄과 소유 기관 ID를 고친 뒤 `spec check`와 `spec save`를 합니다. `spec file add` 전에 저장해 둔 명세가 있으면 같은 `spec save`로 덮습니다.
 
 다음 장은 [9. 로컬에서 시험하기](09-local-test.md)입니다.

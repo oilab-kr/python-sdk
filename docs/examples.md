@@ -80,8 +80,8 @@ PNG 이미지를 받아 상자, 라벨 점수, 개수, 표시 이미지를 내�
 
 모델 처리 권한이 있는 서비스 키를 준비하고 예제 폴더에서 실행합니다.
 
-1. `oilab-worker fingerprint app:worker`의 `weightFingerprints`와 위 항목 표로 모델을 등록하고 게시합니다([CLI](cli.md#등록)).
+1. `oilab-worker fingerprint app:worker`의 `weightFingerprints`와 위 항목 표로 모델을 등록하고 게시합니다([등록 순서](guide/08-fingerprint-spec.md#등록-순서)).
 2. 키 파일 경로를 환경변수로 지정합니다([서비스 키와 설정](configuration.md)).
 3. `oilab-worker test app:worker`가 모델마다 「정상」을 내는지 확인합니다.
-4. `oilab-worker once app:worker`를 띄워 둔 채 포털이나 `oilab research-model run create`(플랫폼 CLI는 배포 준비 중)로 실행을 하나 요청합니다. 처리가 끝나면 실행 ID를 내고 종료합니다.
-5. `oilab research-model run show <실행 ID> --json`에서 상태가 `succeeded`이고 보고된 지문이 고정한 지문과 같은지 확인합니다.
+4. `oilab-worker once app:worker`를 띄워 둔 채 포털의 「체험」으로 실행을 하나 요청합니다. 처리가 끝나면 실행 ID를 내고 종료합니다.
+5. 포털의 실행 상세에서 상태가 「성공」이고 「모델 지문」이 「일치」인지 확인합니다.

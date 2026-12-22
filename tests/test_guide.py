@@ -161,7 +161,7 @@ def test_every_file_the_agent_docs_and_chapters_point_at_is_part_of_the_release(
             assert str(path) in carried, f"{source.name}: {target}"
 
 
-COMMAND_LINE = re.compile(r"^(?:#.*|oilab research-model .*|oilab-worker .*)$")
+COMMAND_LINE = re.compile(r"^(?:#.*|oilab-worker .*)$")
 
 
 def shell_commands(page: Path) -> list[str]:
@@ -178,18 +178,13 @@ REFERENCE = [*sorted((PACKAGE / "docs").glob("*.md")), PACKAGE / "README.md"]
 
 
 @pytest.mark.parametrize("path", [*PAGES, *REFERENCE, PACKAGE / "AGENTS.md"], ids=lambda path: path.name)
-def test_the_commands_name_files_that_exist_and_ask_for_json_output(path):
-    text = path.read_text(encoding="utf-8")
-    commands = re.findall(r"^oilab research-model .*", text, re.M) if path.name == "AGENTS.md" else shell_commands(path)
-    for command in commands:
+def test_the_commands_name_files_that_exist(path):
+    for command in shell_commands(path):
         # Paths in a command are written for the SDK folder.
         for word in command.split():
             word = word.lstrip("@")
             if word.startswith(("examples/", "tests/")) and "<" not in word:
                 assert (PACKAGE / word).exists(), f"{path.name}: {command}"
-        # The default output is a sentence, not the JSON the guide shows.
-        if "research-model spec check" in command or "spec file add" in command or "run file upload" in command:
-            assert "--json" in command, f"{path.name}: {command}"
 
 
 def test_the_agent_rules_and_the_connect_chapter_name_both_key_variables():
@@ -212,7 +207,7 @@ def test_the_formats_and_runnable_combinations_are_written_down_where_the_spec_i
     for value in ("image/png", "image/jpeg", "image/webp", "text/csv", "text/plain", "application/pdf"):
         assert f"`{value}`" in text
     for value in ("image/tiff", "application/x-nifti"):
-        assert value not in text.split("## 지금 실행할 수 있는 파일 형식")[0]
+        assert value not in text.split("## 실행할 수 있는 파일 형식")[0]
     assert "summary-pending" in text and "RESEARCH_MODEL_NOT_RUNNABLE" in text
     # The scope gate answers 403 now; the old pre-gate reason must not be taught.
     assert "RESEARCH_MODEL_RUN_SCOPE_DENIED" in text and "scope-pending" not in text
@@ -245,29 +240,16 @@ def test_no_page_offers_a_file_format_the_run_upload_refuses(path):
             assert found in RUNNABLE_TYPES or refused, f"{path.name}: {line.strip()}"
 
 
-def test_the_upload_commands_follow_the_usage_line_of_the_platform_cli():
-    # Platform CLI usage: spec file add <model> <example|reference> <item JSON|@file> <path> [type=…] [name=…]
-    # and run file upload <model> <item> <path> [type=…]. A server is needed to run them, so the shape is checked here.
-    seen = set()
-    for page in [*PAGES, *REFERENCE]:
-        for command in shell_commands(page):
-            words = [word for word in re.sub(r"<[^>]*>", "X", command).split() if word != "--json"]
-            if words[2:5] == ["spec", "file", "add"]:
-                seen.add("add")
-                positional = [word for word in words[5:] if not word.startswith(("type=", "name="))]
-                assert len(positional) == 4 and positional[1] in {"example", "reference"}, command
-                assert positional[2].startswith(("@", "{")), command
-            if words[2:5] == ["run", "file", "upload"]:
-                seen.add("upload")
-                positional = [word for word in words[5:] if not word.startswith(("type=", "name="))]
-                assert len(positional) == 3, command
-    assert seen == {"add", "upload"}
+# ---------- what the guide tells an institution: only what it can do, stated without reservation ----------
 
-
-# ---------- re-review: the guide's promises about the platform CLI, the registration order and the reference docs ----------
-
-CLI_MARK = "배포 준비 중"
 ALL_TEXT = [*PAGES, *REFERENCE, PACKAGE / "AGENTS.md", PACKAGE / "llms.txt"]
+# The platform CLI has no distribution (apps/cli is private), so no page may name one of its commands.
+PLATFORM_CLI = re.compile(
+    r"oilab (?:research-model|login|guide|worker)\b|플랫폼 CLI|research-model worker|spec (?:check|schema|save|file add)\b"
+    r"|version (?:show|create)\b|run (?:show|wait|create|file)\b|example run\b|oilab\.js|Node\.js 22"
+)
+# Owner's wording rule for the guide: no "not decided yet", "coming soon" or "may change" phrases.
+TENTATIVE = re.compile(r"배포 준비|준비 중|미정|아직|정해지지 않|정해지는 대로|채울|채움|보낼 때|예정|추후|바뀔 수|지금")
 
 
 def spec_outputs(model: str) -> dict[str, dict]:
@@ -275,70 +257,34 @@ def spec_outputs(model: str) -> dict[str, dict]:
     return {item["name"]: item for item in answers["outputs"] if "." not in item["name"]}
 
 
-def test_every_platform_cli_command_block_says_the_cli_is_not_released_yet():
-    for page in [*PAGES, *REFERENCE]:
-        for block in blocks_of(page):
-            if block.lang == "sh" and any("oilab research-model" in line for line in block.body):
-                first = next(line for line in block.body if line.strip())
-                assert first.startswith("#") and CLI_MARK in first, f"{page.name}:{block.line}"
-
-
 @pytest.mark.parametrize("path", ALL_TEXT, ids=lambda path: path.name)
-def test_a_page_that_names_the_platform_cli_says_it_is_not_released_and_promises_no_download(path):
-    text = path.read_text(encoding="utf-8")
-    if "oilab research-model" in text:
-        assert CLI_MARK in text, path.name
-    # The CLI has no distribution yet: no page may promise a file or an install command for it.
-    assert "oilab.js" not in text and "install -m" not in text and "Node.js 22" not in text, path.name
+def test_no_page_names_a_platform_cli_command_or_a_tentative_phrase(path):
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        assert not PLATFORM_CLI.search(line), f"{path.name}: {line.strip()}"
+        assert not TENTATIVE.search(line), f"{path.name}: {line.strip()}"
 
 
-def test_the_install_chapter_explains_service_permissions_and_interactive_registration():
-    text = (GUIDE / "01-install.md").read_text(encoding="utf-8")
-    assert CLI_MARK in text and "로그인이 필요" in text
-    assert "서비스 키로 할 수 있는 일은 OILAB의 권한 규칙이 정합니다" in text and "모델 처리 권한" in text
+def test_the_wording_check_catches_the_phrases_and_leaves_plain_facts():
+    for line in ("oilab research-model spec check spec.json", "플랫폼 CLI는 배포 준비 중", "`run show`로 봅니다"):
+        assert PLATFORM_CLI.search(line), line
+    for line in ("이 기능은 준비 중입니다", "배포 방식은 정해지는 대로 알립니다", "모델은 바뀔 수 있습니다", "지금은 운영자가 합니다"):
+        assert TENTATIVE.search(line), line
+    for line in ("oilab-worker run app:worker", "실행 중계가 꺼져 있으면 503으로 응답합니다", "임시 폴더", "정해진 횟수만큼"):
+        assert not PLATFORM_CLI.search(line) and not TENTATIVE.search(line), line
 
 
-def test_the_cli_reference_explains_how_to_check_the_service_key_permissions():
-    text = (PACKAGE / "docs" / "cli.md").read_text(encoding="utf-8")
-    assert "research-model worker whoami" in text and "로그인이 필요" in text
-    assert "oilab worker whoami" not in "".join(path.read_text(encoding="utf-8") for path in ALL_TEXT)
+def test_the_connect_chapter_explains_service_key_permissions_and_interactive_login():
+    text = (GUIDE / "10-connect.md").read_text(encoding="utf-8")
+    assert "서비스 키로 할 수 있는 일은 OILAB의 권한 규칙이 정합니다" in text
+    assert "모델 처리 권한" in text and "로그인이 필요" in text
 
 
-def registration_blocks() -> list[tuple[str, list[str]]]:
-    """(spec path, lines) for each shell block of chapter 8 that registers one example model."""
-    found = []
-    for block in blocks_of(GUIDE / "08-fingerprint-spec.md"):
-        lines = [line for line in block.body if line.startswith("oilab research-model")]
-        spec = next((word for line in lines for word in line.split() if word.lstrip("@").endswith("/spec.json")), None)
-        if block.lang == "sh" and any("version create" in line for line in lines):
-            found.append((spec.lstrip("@") if spec else "", lines))
-    return found
-
-
-def check_core_outputs(spec_path: str, version_create: str) -> None:
-    model = spec_path.split("/")[2]
-    names = json.loads(version_create.split("version create ", 1)[1].replace("'", ""))["coreOutputs"]
-    outputs = spec_outputs(model)
-    assert names and set(names) <= set(outputs), f"{model}: {names} are not outputs of the spec"
-    assert any(outputs[name].get("compare", "none") != "none" for name in names), f"{model}: no comparable core output"
-
-
-def test_each_registration_sequence_uses_one_spec_and_core_outputs_that_spec_has():
-    blocks = registration_blocks()
-    assert {path.split("/")[2] for path, _ in blocks} == {"detection", "table-regression"}
-    for spec_path, lines in blocks:
-        assert spec_path.startswith("examples/json/"), lines
-        # Every spec-bound step of the block names the same spec file, so one block never switches model.
-        specs = {word.lstrip("@") for line in lines for word in line.split() if word.lstrip("@").endswith("/spec.json")}
-        assert specs == {spec_path}, lines
-        check_core_outputs(spec_path, next(line for line in lines if "version create" in line))
-
-
-def test_a_core_output_the_spec_does_not_have_is_caught_by_the_same_check():
-    with pytest.raises(AssertionError):
-        check_core_outputs("examples/json/detection/spec.json", """oilab research-model version create '{"modelId": "m", "coreOutputs": ["brix"]}'""")
-    with pytest.raises(AssertionError):  # a core output with compare "none" cannot make the version KPI eligible
-        check_core_outputs("examples/json/detection/spec.json", """oilab research-model version create '{"modelId": "m", "coreOutputs": ["labels"]}'""")
+def test_the_core_output_chapter_8_names_is_a_comparable_output_of_that_spec():
+    text = (GUIDE / "08-fingerprint-spec.md").read_text(encoding="utf-8")
+    name, rule = re.search(r"탐지 예시의 핵심 출력 `(\w+)`는 `compare`가 `(\w+)`", text).groups()
+    assert rule != "none" and spec_outputs("detection")[name]["compare"] == rule
+    # Negative contrast: an output with compare "none" could not make the version KPI eligible.
+    assert spec_outputs("detection")["labels"].get("compare", "none") == "none"
 
 
 def test_the_handoff_step_does_not_ask_for_a_file_that_exists_only_after_registration():
@@ -381,7 +327,6 @@ def test_the_small_rules_the_review_asked_to_spell_out_are_spelled_out():
     assert "too-large" in chapters["03-io-spec.md"] and "CSV 파일로 올려야" in chapters["03-io-spec.md"]
     assert "CSV 파일로 올려야" in chapters["04-inputs.md"]
     assert "영문·숫자로 시작" in chapters["08-fingerprint-spec.md"]
-    assert "[A-Za-z0-9_-]{16,128}" in chapters["11-check-run.md"]
     assert "파일 ID가 바뀌면" in chapters["11-check-run.md"]
     assert "size" in chapters["09-local-test.md"] and "kind" in chapters["09-local-test.md"]
     assert "목록에 없는 파일" in (PACKAGE / "AGENTS.md").read_text(encoding="utf-8")

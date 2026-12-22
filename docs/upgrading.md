@@ -9,7 +9,7 @@ SDK는 출시 태그마다 GitHub Releases에 공개됩니다. 첫 출시 태그
 oilab @ git+https://github.com/oilab-kr/python-sdk@<태그>
 ```
 
-- 태그가 나온 뒤에는 브랜치 이름(`main` 등)으로 설치하지 마세요. 같은 명령이 날마다 다른 코드를 받게 됩니다. 아직 태그가 없는 동안 `@main`으로 설치했다면 첫 태그가 나올 때 태그로 바꾸세요.
+- 브랜치 이름(`main` 등)으로 설치하지 마세요. 같은 명령이 날마다 다른 코드를 받게 됩니다.
 - 설치한 버전은 `oilab-worker --version`이나 `python -c "import oilab; print(oilab.__version__)"`로 확인합니다.
 - 워커 노드는 받기 요청과 완료 보고에 SDK 버전을 실어 보내고 플랫폼은 실행마다 어느 버전이 처리했는지 기록합니다.
 
