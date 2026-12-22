@@ -37,7 +37,10 @@ uv run --frozen --python 3.14 pytest         # 지원하는 가장 높은 버전
 1. 저장소를 포크하고 `main`에서 가지를 만듭니다.
 2. 한 PR에는 한 가지 일만 담습니다.
 3. 변경한 동작에 맞춰 README와 `docs/`도 고칩니다.
-4. `uv run --frozen pytest`가 통과하는지 확인한 뒤 PR을 엽니다. CI는 Linux에서 Python 3.10과 3.14로 전체 테스트를 실행합니다. Windows에서는 Python 3.14로 CLI와 정규화, 핸들러 취소를 테스트합니다. 두 운영체제 모두 Python 3.14로 임시 장비에 서비스를 등록해 기동과 인증, 중지, 삭제를 확인합니다.
+4. `uv run --frozen pytest`가 통과하는지 확인한 뒤 PR을 엽니다.
+   - Linux에서는 Python 3.10과 3.14로 전체 테스트를 실행합니다.
+   - Windows에서는 Python 3.14로 서비스, CLI, 정규화, 빠른 시작(`tests/test_quickstart.py`), 핸들러 취소와 실행 기한을 테스트합니다. Windows PowerShell 5.1에서 SDK 문서의 PowerShell 코드 블록 문법을 검사합니다. `uv`가 관리하는 Python으로 만든 가상환경을 활성화한 뒤 해당 환경의 `python`이 실행되고 `OILAB_API_URL`과 `OILAB_SERVICE_KEY_FILE`이 전달되는지 확인합니다. `curl.exe` 실행도 확인합니다.
+   - 두 운영체제 모두 Python 3.14로 임시 장비에 서비스를 등록해 기동과 인증, 중지, 삭제를 확인합니다.
 5. 무엇을 왜 바꿨는지 PR 설명에 적습니다.
 
 채택 여부와 병합 방식은 유지관리자가 정합니다.

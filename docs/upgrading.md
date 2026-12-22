@@ -23,7 +23,7 @@ oilab @ git+https://github.com/oilab-kr/python-sdk@<태그>
    ```
 
 3. `oilab-worker test app:worker`가 모델마다 「정상」을 내는지 확인합니다.
-4. 돌던 `oilab-worker run`을 멈추고 다시 띄웁니다. 멈춤 신호를 받은 워커 노드는 처리 중인 실행을 마친 뒤 끝납니다.
+4. 워커 노드를 중지하고 다시 시작합니다. Linux에서 `run`에 SIGTERM을 보내거나 Ctrl+C를 누르면 다음 실행을 요청하지 않고 이미 받은 실행을 마칩니다. Windows 콘솔에서는 Ctrl+C가 핸들러 자식 프로세스도 중단시켜 처리 중인 실행이 `model-error`로 끝날 수 있습니다. 실행을 마친 뒤 중지하려면 [Windows 서비스](service.md#windows-서비스)로 실행하고 관리자 PowerShell에서 `Stop-Service OILABWorker`를 쓰세요. 서비스는 `Start-Service OILABWorker`로 다시 시작합니다.
 
 ## 장비 정보 보고
 

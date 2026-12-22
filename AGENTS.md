@@ -4,7 +4,7 @@
 
 ## 순서
 
-명령은 SDK 폴더(이 파일이 있는 폴더)에서 실행합니다. `oilab-worker` 명령만 모델 폴더(`model_files`의 경로가 그 기준, 예시는 `examples/detection`)에서 실행합니다. 설치는 [1장](docs/guide/01-install.md)에 있습니다.
+명령은 SDK 폴더(이 파일이 있는 폴더)에서 실행합니다. `oilab-worker` 명령만 모델 폴더(`model_files`의 경로가 그 기준, 예시는 `examples/detection`)에서 실행합니다. 설치는 [1장](docs/guide/01-install.md)에 있습니다. Windows에서는 PowerShell을 씁니다. 가상환경 켜기는 [1장](docs/guide/01-install.md#sdk-설치), 환경변수는 [10장](docs/guide/10-connect.md#키와-환경변수)의 Windows PowerShell 블록을 따릅니다.
 
 1. 모델의 입력과 출력을 한 줄씩 적습니다: 이름, 타입, 필수 여부. 이름은 영문 소문자·숫자·`_`(칼럼은 `표.칼럼`).
 2. 입력·출력 정의 JSON을 씁니다([3장](docs/guide/03-io-spec.md)). 타입별 필수 칸은 표에 있습니다. 모르면 `examples/json/types/io.json`을 베낍니다. 파일 항목의 `formats`는 [실행할 수 있는 형식](docs/guide/03-io-spec.md#실행할-수-있는-파일-형식)만 씁니다.
@@ -48,5 +48,7 @@ pytest                                                                  # 이 SD
 # 모델 폴더에서
 oilab-worker fingerprint app:worker                                     # 서버 없이 지문
 ```
+
+Windows에서는 `pytest`에 시험 파일을 지정합니다(`pytest tests/test_quickstart.py`). SDK 시험의 일부는 Linux 전용입니다.
 
 문서 목록은 [llms.txt](llms.txt)에 있습니다.

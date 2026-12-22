@@ -152,7 +152,7 @@ Restart-Service OILABWorker
 ## 버전 올리기
 
 1. [Releases](https://github.com/oilab-kr/python-sdk/releases)에서 새 태그의 변경 내용을 읽습니다.
-2. 서비스를 중지하고 같은 가상환경에 해당 태그를 설치합니다. Windows에서는 `oilab` 대신 `oilab[windows-service]`를 쓰세요.
+2. 서비스를 중지하고 같은 가상환경에 해당 태그를 설치합니다. Windows에서는 `oilab` 대신 `oilab[windows-service]`를 쓰세요. Windows 서비스라면 아래와 다음 단계의 `pip`는 `.\.venv\Scripts\python.exe -m pip`, `oilab-worker`는 `.\.venv\Scripts\oilab-worker.exe`로 실행합니다.
 
    ```sh
    pip install --upgrade "oilab @ git+https://github.com/oilab-kr/python-sdk@<새 태그>"

@@ -22,10 +22,14 @@ if __name__ == "__main__":
     worker.run()
 ```
 
+코드 첫머리의 `Run from this folder:` 줄은 Linux 표기입니다. Windows PowerShell에서는 [10장](10-connect.md#키와-환경변수)처럼 두 환경변수를 설정한 뒤 `oilab-worker run command_app:worker`를 실행합니다.
+
 - `worker.command(모델 ID 또는 None, 인수 목록)`입니다. `None`이면 이 키로 받는 모든 모델에 씁니다.
 - 프로그램은 워커 노드를 띄운 폴더(`base_dir`)에서 시작합니다. 같은 모델에 핸들러와 명령을 함께 등록할 수 없습니다.
 - 코드가 바뀌면 지문이 바뀌게 하려면 `model_files`에 프로그램 파일(`predict.py`, `predict.R` 등)도 넣으세요([8장](08-fingerprint-spec.md)).
 - R이라면 `["Rscript", "predict.R"]`, 실행 파일이라면 `["./predict"]`처럼 적습니다.
+- Windows에서는 실행 파일을 `[r".\predict.exe"]`처럼 확장자까지 적습니다. `Rscript`가 PATH에 없으면 `Rscript.exe`의 전체 경로를 적습니다.
+- Windows에서 셸 스크립트(`.sh`)는 바로 실행되지 않습니다. PowerShell 스크립트는 `["powershell.exe", "-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "predict.ps1"]`로 부릅니다.
 
 ## 프로그램이 받는 것
 
@@ -159,6 +163,8 @@ Path(os.environ["OILAB_OUTPUT_JSON"]).write_text(json.dumps(result), encoding="u
 | 숫자·글·목록 | JSON 값 그대로                               | 같은 값                              |
 | 파일         | `{"file": "overlay.png"}`와 출력 폴더의 파일 | `{"fileId": "...", "sha256": "..."}` |
 
+Windows PowerShell 5.1 스크립트가 `>`나 `Out-File`로 결과를 쓰면 UTF-16이 되어 `model-error`입니다. `[IO.File]::WriteAllText($env:OILAB_OUTPUT_JSON, $json)`으로 BOM 없는 UTF-8을 씁니다.
+
 표 회귀 예시는 `{"brix": 11.2, "rows": 2}`를 쓰면 되고 `examples/json/table-regression/output.json`과 같습니다.
 
 ## 끝내는 규칙
@@ -166,6 +172,6 @@ Path(os.environ["OILAB_OUTPUT_JSON"]).write_text(json.dumps(result), encoding="u
 - 종료 코드 0이 성공입니다. 0이 아니면 `model-error`로 실패 보고합니다. 결과 JSON을 써 놓았어도 같습니다.
 - `OILAB_OUTPUT_JSON`이 없거나 JSON 객체가 아니면 `model-error`입니다.
 - 실패 이유는 표준 오류로 내면 기관 서버의 워커 노드 로그에 남습니다. 플랫폼으로는 가지 않습니다. 실패 코드를 선택해 보내는 것은 Python 핸들러만 합니다([7장](07-failures.md)).
-- 실행이 취소되면 워커 노드가 프로그램에 종료 신호를 보내고 끝나기를 기다립니다. 종료 신호를 받으면 바로 멈추게 하세요.
+- 실행이 취소되면 워커 노드가 프로그램에 종료 신호를 보내고 끝나기를 기다립니다. 종료 신호를 받으면 바로 멈추게 하세요. Windows에서는 종료 신호 없이 프로그램을 바로 강제 종료합니다.
 
 다음 장은 [7. 실패와 코드](07-failures.md)입니다.

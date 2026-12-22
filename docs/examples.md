@@ -5,7 +5,7 @@
 먼저 [설치](../README.md#설치)를 마치고 저장소를 받아 둡니다.
 
 ```sh
-git clone https://github.com/oilab-kr/python-sdk
+git clone -c core.autocrlf=false https://github.com/oilab-kr/python-sdk
 cd python-sdk/examples/table-regression
 ```
 

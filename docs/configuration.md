@@ -15,10 +15,21 @@
 
 서비스 키 파일을 다운로드하고 다음처럼 설정하세요. Linux에서는 실행 계정이 소유한 파일에 `chmod 600`으로 권한을 설정하세요.
 
+Linux:
+
 ```sh
 export OILAB_API_URL=https://api.oilab.kr
 export OILAB_SERVICE_KEY_FILE=/etc/oilab/service-key.json
 ```
+
+Windows PowerShell:
+
+```powershell
+$env:OILAB_API_URL = 'https://api.oilab.kr'
+$env:OILAB_SERVICE_KEY_FILE = 'C:\ProgramData\OILABWorker\service-key.json'
+```
+
+Windows의 키 파일 위치와 권한은 [상시 실행](service.md#2-키-파일-권한-설정)을 따릅니다. `service protect`를 실행한 파일은 관리자와 서비스 계정만 읽으므로 `oilab-worker test`·`once`·`run`도 관리자 PowerShell에서 실행합니다.
 
 - `OILAB_SERVICE_KEY_FILE`과 `OILAB_SERVICE_KEY` 중 하나만 설정하세요. 둘 다 값이 있으면 요청을 보내지 않습니다.
 - 파일을 쓰면 SDK가 파일의 API 주소로 연결합니다. `OILAB_API_URL`이나 `Worker(api_url=...)`에 다른 주소를 지정하면 연결하지 않습니다.

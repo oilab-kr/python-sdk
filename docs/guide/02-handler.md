@@ -65,6 +65,8 @@ if __name__ == "__main__":
     worker.run()
 ```
 
+코드 첫머리의 `Run from this folder:` 줄은 Linux 표기입니다. Windows PowerShell에서는 [10장](10-connect.md#키와-환경변수)처럼 두 환경변수를 설정한 뒤 `oilab-worker run app:worker`를 실행합니다.
+
 ## 구성 요소
 
 | 부분                          | 하는 일                                                                                             |

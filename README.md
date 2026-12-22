@@ -7,12 +7,28 @@
 
 ## 설치
 
+Linux:
+
 ```sh
 python -m venv .venv
 . .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+두 곳 공통:
+
+```sh
 pip install "oilab @ git+https://github.com/oilab-kr/python-sdk@main"
 oilab-worker --version
 ```
+
+Windows에서 가상환경 켜기가 막히면 [1장의 SDK 설치](docs/guide/01-install.md#sdk-설치)를 보세요.
 
 - 운영 장비에서는 `@main` 대신 [Releases](https://github.com/oilab-kr/python-sdk/releases)의 태그(`@<태그>`)를 적어 버전을 고정하세요.
 - 인터넷에 직접 나가지 못하는 장비라면 [문제 해결](docs/troubleshooting.md#설치할-때-github에-닿지-않음)을 보세요.
@@ -54,11 +70,27 @@ def predict(inputs, ctx, model):
 
 모델 파일의 지문을 계산합니다. 서버에 연결하지 않으므로 키 없이도 됩니다.
 
+Linux:
+
 ```sh
 mkdir -p model
 echo '{"a": 2, "b": 1}' > model/weights.json
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force model | Out-Null
+Set-Content -Encoding ascii model\weights.json '{"a": 2, "b": 1}'
+```
+
+두 곳 공통:
+
+```sh
 oilab-worker fingerprint app:worker
 ```
+
+Windows에서는 `app.py`를 UTF-8로 저장하세요.
 
 - 출력된 `weightFingerprints`를 모델을 OILAB에 등록할 때 함께 넣으세요. 가중치나 코드가 바뀌면 지문도 바뀌므로 새 버전으로 다시 등록해야 합니다.
 - `inputs`와 결과의 키는 등록한 입력·출력 항목의 이름과 같아야 합니다.
@@ -68,15 +100,32 @@ oilab-worker fingerprint app:worker
 
 [환경변수](docs/configuration.md#환경변수)를 설정한 다음 모델 폴더에서 실행하세요. `app:worker`는 모듈과 변수 이름입니다. 생략하면 `app.py`의 `worker`를 찾습니다.
 
+Linux:
+
 ```sh
 export OILAB_API_URL=https://api.oilab.kr
 export OILAB_SERVICE_KEY_FILE=/etc/oilab/service-key.json
+```
+
+Windows PowerShell:
+
+```powershell
+$env:OILAB_API_URL = 'https://api.oilab.kr'
+$env:OILAB_SERVICE_KEY_FILE = 'C:\ProgramData\OILABWorker\service-key.json'
+```
+
+두 곳 공통:
+
+```sh
 oilab-worker test app:worker    # 모델마다 핸들러·게시 여부·지문을 점검
 oilab-worker run app:worker     # 실행 요청을 계속 받아 처리
 ```
 
+Windows의 키 파일 위치와 권한은 [상시 실행](docs/service.md#2-키-파일-권한-설정)을 따릅니다. `service protect`를 실행한 파일은 관리자와 서비스 계정만 읽으므로 `oilab-worker test`·`once`·`run`도 관리자 PowerShell에서 실행합니다.
+
 - 실행 한 건만 처리하고 끝내려면 `oilab-worker once app:worker`를 쓰세요.
-- `run`은 SIGTERM이나 Ctrl+C를 받으면 새 요청을 받지 않고, 처리 중인 실행을 마친 뒤 끝납니다.
+- Linux에서 `run`은 SIGTERM이나 Ctrl+C를 받으면 다음 실행을 요청하지 않고 이미 받은 실행을 마친 뒤 끝납니다.
+- Windows 콘솔에서 Ctrl+C를 누르면 처리 중인 실행이 `model-error`로 끝날 수 있습니다. 실행을 마친 뒤 중지하려면 [Windows 서비스](docs/service.md#windows-서비스)로 실행하고 관리자 PowerShell에서 `Stop-Service OILABWorker`로 서비스 제어 관리자(SCM)에 중지를 요청하세요.
 
 ### 상시 실행
 

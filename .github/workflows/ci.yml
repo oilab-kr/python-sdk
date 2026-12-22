@@ -43,10 +43,63 @@ jobs:
         if: runner.os == 'Windows'
         run: >-
           uv run --frozen --python "${{ matrix.python }}" --extra windows-service pytest
-          tests/test_service.py tests/test_cli.py tests/test_canonical.py
+          tests/test_service.py tests/test_cli.py tests/test_canonical.py tests/test_quickstart.py
           tests/test_worker.py::test_a_cancel_notice_on_extend_stops_the_handler_and_nothing_is_reported
           tests/test_worker.py::test_a_handler_past_the_run_deadline_is_ended_and_not_reported
           tests/test_worker.py::test_a_handler_that_answers_before_the_run_deadline_is_reported
+      - name: Windows PowerShell guide smoke test
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -Filter '*.md' -File)
+          $files += @(Get-ChildItem -LiteralPath docs -Filter '*.md' -File -Recurse)
+          $pattern = '(?msi)^ {0,3}```(?:powershell|ps1)[ \t]*\r?\n(?<body>.*?)^ {0,3}```[ \t]*\r?$'
+          $count = 0
+          foreach ($file in $files) {
+            $text = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8)
+            foreach ($block in [regex]::Matches($text, $pattern)) {
+              $tokens = $parseErrors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseInput(
+                $block.Groups['body'].Value, [ref]$tokens, [ref]$parseErrors)
+              $count++
+              if ($parseErrors.Count) {
+                $line = 1 + [regex]::Matches($text.Substring(0, $block.Groups['body'].Index), '\n').Count
+                $problem = $parseErrors[0]
+                throw ('{0}:{1}: {2}' -f $file.FullName, ($line + $problem.Extent.StartLineNumber - 1), $problem.Message)
+              }
+            }
+          }
+          if ($count -eq 0) { throw 'No PowerShell blocks found' }
+          Write-Host "Parsed $count PowerShell blocks"
+
+          $directory = Join-Path $env:RUNNER_TEMP ('sdk-guide-' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $directory | Out-Null
+          Push-Location $directory
+          try {
+            uv python install --no-bin --no-registry "${{ matrix.python }}"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not install the requested SDK Python' }
+            $py = uv python find --managed-python --no-project "${{ matrix.python }}"
+            if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($py)) {
+              throw 'Could not find the uv-managed SDK Python'
+            }
+            & ($py.Trim()) -m venv .venv
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create the SDK venv' }
+            Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+            .\.venv\Scripts\Activate.ps1
+            if ((Get-Command python -CommandType Application).Source -ne (Resolve-Path '.\.venv\Scripts\python.exe').Path) {
+              throw 'Python did not resolve to the activated venv'
+            }
+            $env:OILAB_API_URL = 'https://api.oilab.kr'
+            $env:OILAB_SERVICE_KEY_FILE = 'C:\ProgramData\OILABWorker\service-key.json'
+            python -c "import os; assert os.environ['OILAB_API_URL'] == 'https://api.oilab.kr'; assert os.environ['OILAB_SERVICE_KEY_FILE'] == r'C:\ProgramData\OILABWorker\service-key.json'"
+            if ($LASTEXITCODE -ne 0) { throw 'The two SDK environment variables were not inherited' }
+            curl.exe --version
+            if ($LASTEXITCODE -ne 0) { throw 'curl.exe failed' }
+          } finally {
+            Pop-Location
+            Remove-Item -LiteralPath $directory -Recurse -Force -ErrorAction SilentlyContinue
+          }
       - name: Windows 서비스 등록과 실행, 중지, 삭제
         if: runner.os == 'Windows'
         env:

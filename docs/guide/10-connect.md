@@ -22,10 +22,21 @@
 
 접속이 되는지는 워커 노드를 돌릴 서버에서 아래 명령으로 확인합니다.
 
+Linux:
+
 ```sh
 curl -sS -m 15 https://api.oilab.kr/v1/ready
 curl -sS -m 15 https://{파일 저장소 주소}
 ```
+
+Windows PowerShell:
+
+```powershell
+curl.exe -sS -m 15 https://api.oilab.kr/v1/ready
+curl.exe -sS -m 15 'https://{파일 저장소 주소}'
+```
+
+Windows PowerShell의 `curl`은 다른 명령의 별칭이라 `curl.exe`로 부릅니다.
 
 - 첫 줄은 `{"status":"ready"}`가 나오면 연결된 것입니다.
 - 둘째 줄은 `<Code>AccessDenied</Code>`가 든 XML(HTTP 403)이 나오면 연결된 것입니다. 서명 없는 요청이라 거부되는 것이 정상입니다.
@@ -35,10 +46,21 @@ curl -sS -m 15 https://{파일 저장소 주소}
 
 포털의 모델 상세 「서비스 키」 탭(모델 등록 중에는 둘째 걸음의 「서비스 키」)에서 「서비스 키 발급」을 누르고 「서비스 이름」, 「처리 모델」, 「권한 만료」, 「키 만료」(둘 다 최대 366일), 「근거」를 적어 「발급」하세요. 추가 인증을 물을 수 있습니다. 발급하면 나오는 창의 「키 파일 다운로드(.json)」로 서비스 키를 JSON 파일로 받으세요. 창을 닫으면 값을 다시 볼 수 없습니다. Linux에서는 워커 노드를 실행할 계정이 파일을 소유하도록 하고 `chmod 600`으로 권한을 제한하세요.
 
+Linux:
+
 ```sh
 export OILAB_API_URL=https://api.oilab.kr
 export OILAB_SERVICE_KEY_FILE=/etc/oilab/service-key.json
 ```
+
+Windows PowerShell:
+
+```powershell
+$env:OILAB_API_URL = 'https://api.oilab.kr'
+$env:OILAB_SERVICE_KEY_FILE = 'C:\ProgramData\OILABWorker\service-key.json'
+```
+
+Windows의 키 파일 위치와 권한은 [상시 실행](../service.md#2-키-파일-권한-설정)을 따릅니다. `service protect`를 실행한 파일은 관리자와 서비스 계정만 읽으므로 `oilab-worker test`·`once`·`run`도 관리자 PowerShell에서 실행합니다.
 
 - `oilab-worker`는 `OILAB_SERVICE_KEY_FILE`(JSON 파일 경로)과 `OILAB_SERVICE_KEY`(키 값) 중 하나만 받습니다. 두 변수를 함께 설정하면 요청을 보내지 않습니다.
 - 키 파일은 서비스 계정만 읽도록 설정하세요. 파일의 API 주소가 `OILAB_API_URL`과 다르면 연결하지 않습니다.
@@ -75,7 +97,8 @@ oilab-worker run app:worker
 ```
 
 - `concurrency`만큼 동시에 받습니다(`Worker(concurrency=2)`). 자리마다 핸들러 프로세스가 하나씩이라 GPU 메모리도 자리 수만큼 씁니다. 모델 버전에 등록한 동시 처리 수보다 크게 잡아도 남는 자리는 쉽니다.
-- SIGTERM이나 Ctrl+C를 받으면 새 일을 받지 않고 처리 중인 실행을 마친 뒤 종료 코드 0으로 끝납니다.
+- Linux에서 SIGTERM을 보내거나 Ctrl+C를 누르면 워커 노드는 다음 실행을 요청하지 않고 이미 받은 실행을 마친 뒤 종료 코드 0으로 끝납니다.
+- Windows 콘솔에서 Ctrl+C를 누르면 처리 중인 실행이 `model-error`로 끝날 수 있습니다. 실행을 마친 뒤 중지하려면 [Windows 서비스](../service.md#windows-서비스)로 실행하고 관리자 PowerShell에서 `Stop-Service OILABWorker`로 서비스 제어 관리자(SCM)에 중지를 요청하세요.
 - 키가 삭제되거나 만료되면 모든 자리가 멈추고 종료 코드 1로 끝납니다. 로그의 마지막 줄이 이유입니다.
 
 부팅할 때 자동으로 시작하려면 [상시 실행](../service.md)을 보세요. Linux와 Windows 모두 `service install --key-file`에 JSON 파일 경로를 지정합니다.
